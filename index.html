@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="manifest" href="manifest.json"> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>5 Pillars Command</title>
+    
+    <style>
+        /* CORE VARIABLES */
+        :root {
+            --bg-modal: rgba(13, 20, 30, 0.98);
+            --bg-header: linear-gradient(90deg, #1f3a52 0%, #0d141e 100%);
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --bg-tab-active: #1f3a52;
+            --border-main: #4a6fa5;
+            --text-main: #eee;
+            --text-highlight: #d4af37;
+            --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            
+            /* PILLAR COLORS */
+            --c-self: #9b59b6; --c-fam: #2ecc71; --c-com: #3498db; --c-job: #f1c40f; --c-biz: #e74c3c;
+        }
+
+        /* THEMES */
+        .theme-secret { --bg-modal: #000000; --bg-header: #0a0a0a; --bg-card: #0f0f0f; --bg-tab-active: #003300; --border-main: #33ff00; --text-main: #33ff00; --text-highlight: #33ff00; }
+        .theme-jumanji { --bg-modal: #2e261f; --bg-header: #3e3226; --bg-card: rgba(0, 0, 0, 0.2); --bg-tab-active: #4a3b2a; --border-main: #6b8c42; --text-main: #e0d5c1; --text-highlight: #ff8c00; }
+        .theme-neon { --bg-modal: #0d001a; --bg-header: #1a0033; --bg-card: rgba(255, 0, 255, 0.05); --bg-tab-active: #2a004d; --border-main: #00ffff; --text-main: #ffccff; --text-highlight: #ff00ff; }
+        .theme-amber { --bg-modal: #1a1400; --bg-header: #2e2400; --bg-card: rgba(255, 191, 0, 0.05); --bg-tab-active: #3d3000; --border-main: #ffbf00; --text-main: #ffbf00; --text-highlight: #ffdd80; }
+        .theme-blueprint { --bg-modal: #002b59; --bg-header: #001f3f; --bg-card: rgba(255, 255, 255, 0.1); --bg-tab-active: #004080; --border-main: #ffffff; --text-main: #ffffff; --text-highlight: #80bdff; }
+        .theme-paper { --bg-modal: #fdfbf7; --bg-header: #f0e6d2; --bg-card: rgba(0, 0, 0, 0.03); --bg-tab-active: #e6dac3; --border-main: #5c4033; --text-main: #3b2f2f; --text-highlight: #8b0000; } .theme-paper button { color: #3b2f2f; }
+        .theme-vampire { --bg-modal: #1a0505; --bg-header: #2b0000; --bg-card: rgba(255, 0, 0, 0.05); --bg-tab-active: #400000; --border-main: #800000; --text-main: #ff9999; --text-highlight: #ff0000; }
+
+        /* RESET & LAYOUT */
+        * { box-sizing: border-box; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; font-family: var(--font-main); touch-action: manipulation; }
+        #stfc-mission-modal { display: flex !important; flex-direction: column; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; padding-top: 45px; background: var(--bg-modal); color: var(--text-main); z-index: 10; }
+
+        /* HEADER */
+        .stfc-header { flex-shrink: 0; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; background: var(--bg-header); border-bottom: 1px solid var(--border-main); position: relative; z-index: 20; }
+        .stfc-title-group { display: flex; flex-direction: column; }
+        .stfc-title { font-size: 18px; color: var(--text-highlight); font-weight: bold; letter-spacing: 1px; }
+        .stfc-total-display { font-size: 12px; color: var(--text-main); margin-top: 4px; opacity: 0.8; font-weight: bold; }
+        .stfc-quick-actions { display: flex; gap: 10px; }
+        .stfc-quick-actions button { padding: 8px 12px; font-size: 20px; background: transparent; border: 1px solid var(--text-highlight); color: var(--text-highlight); border-radius: 4px; }
+
+        /* DRAWER MENU */
+        #stfc-hamburger-menu { 
+            display: none; 
+            position: fixed; 
+            top: 0; left: 0; right: 0; bottom: 0; 
+            background: var(--bg-modal); 
+            padding: 20px; 
+            padding-top: 80px; /* Increased padding for content */
+            flex-direction: column; gap: 15px; 
+            z-index: 10000; 
+            overflow-y: auto;
+        }
+        #stfc-hamburger-menu.show { display: flex; }
+        
+        /* CLOSE BUTTON (Moved Down) */
+        #stfc-menu-close-btn {
+            position: absolute; 
+            top: 55px; /* MOVED DOWN */
+            right: 25px; /* MOVED LEFT */
+            background: transparent; border: 1px solid var(--border-main); color: var(--text-highlight);
+            font-size: 24px; width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            z-index: 10001;
+        }
+
+        .stfc-menu-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .stfc-stat-item { font-size: 14px; font-weight: bold; text-transform: uppercase; }
+        #stfc-theme-select { padding: 12px; width: 100%; background: rgba(0,0,0,0.3); color: var(--text-highlight); border: 1px solid var(--border-main); }
+        .stfc-menu-row { display: flex; gap: 10px; }
+        .stfc-menu-row button { flex: 1; padding: 12px; font-size: 14px; text-transform: uppercase; background: transparent; border: 1px solid var(--text-highlight); color: var(--text-highlight); }
+
+        /* PLAYLIST MANAGER */
+        .stfc-playlist-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-main); margin-bottom: 5px; }
+        .stfc-playlist-label { font-weight: bold; }
+        .stfc-toggle { width: 40px; height: 20px; background: #333; border-radius: 10px; position: relative; cursor: pointer; transition: 0.3s; }
+        .stfc-toggle.on { background: var(--text-highlight); }
+        .stfc-toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: 0.3s; }
+        .stfc-toggle.on::after { transform: translateX(20px); }
+
+        /* TABS */
+        #stfc-tab-bar { flex-shrink: 0; display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border-main); background: rgba(0,0,0,0.2); }
+        .stfc-tab { flex: 1 0 25%; text-align: center; padding: 12px 2px; font-size: 11px; text-transform: uppercase; color: var(--text-main); border-right: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05); order: 50; }
+        .stfc-tab.active { background: var(--bg-tab-active); color: var(--text-highlight); border-bottom: 3px solid var(--border-main); font-weight: bold; }
+
+        /* CONTENT AREAS */
+        .stfc-mission-list { flex-grow: 1; overflow-y: auto; padding: 15px; padding-bottom: 40px; }
+        #stfc-notepad-area { display: none; flex-grow: 1; padding: 15px; flex-direction: column; }
+        #stfc-notepad-input { width: 100%; height: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--border-main); color: var(--text-main); font-family: monospace; font-size: 16px; padding: 15px; resize: none; }
+        
+        #stfc-history-panel, #stfc-stats-panel { display: none; flex-direction: column; flex-grow: 1; background: var(--bg-modal); padding: 15px; overflow-y: auto; }
+        .stfc-history-item { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; }
+        
+        /* CARD STYLES */
+        .stfc-mission-card { background: var(--bg-card); padding: 10px 15px; margin-bottom: 10px; border-left: 4px solid var(--border-main); display: flex; flex-direction: column; }
+        .stfc-mission-card.highlighted { background: rgba(212, 175, 55, 0.15); border: 1px solid #d4af37; }
+        .stfc-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .stfc-card-title { font-size: 18px; font-weight: bold; color: var(--border-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .stfc-card-preview { display: block; font-size: 13px; color: var(--text-main); opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px; max-width: 100%; }
+        .stfc-mission-card.expanded .stfc-card-preview { display: none; }
+        
+        .stfc-icon-row { display: flex; gap: 8px; align-items: center; }
+        .stfc-icon-btn { width: 40px; height: 40px; border-radius: 6px; border: none; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #000; font-weight: bold; cursor: pointer; }
+        .btn-flag { background: #2ecc71; } .btn-flag.active-mission { background: #e67e22; color: #fff; border: 1px solid #fff; }
+        .btn-check { background: #f1c40f; } .btn-snooze { background: #3498db; } .btn-expand { background: #00bcd4; }
+        .btn-admin { background: rgba(255,255,255,0.15); color: #ccc; width: 35px; height: 35px; font-size: 16px; } .btn-del { color: #d9534f; }
+        
+        .stfc-card-details { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .stfc-mission-card.expanded .stfc-card-details { display: block; }
+        .stfc-card-desc { font-size: 14px; line-height: 1.4; opacity: 0.8; }
+        .stfc-card-meta { font-size: 12px; color: var(--text-highlight); font-weight: bold; margin-top: 5px; }
+
+        /* ADD PANEL */
+        #stfc-add-panel { padding: 15px; background: var(--bg-modal); border-bottom: 1px solid var(--border-main); overflow-y: auto; max-height: 80vh; }
+        .stfc-input, .stfc-select { width: 100%; padding: 12px; margin-bottom: 10px; background: rgba(255,255,255,0.1); border: 1px solid var(--border-main); color: var(--text-main); font-size: 16px; }
+        .stfc-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .stfc-section-label { font-size: 12px; text-transform: uppercase; color: #888; margin-bottom: 4px; }
+        
+        .stfc-day-selector { display: flex; gap: 5px; justify-content: space-between; width: 100%; }
+        .stfc-day-btn { flex: 1; height: 35px; border: 1px solid var(--border-main); background: rgba(255,255,255,0.1); color: var(--text-main); display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; border-radius: 4px; }
+        .stfc-day-btn.selected { background: var(--text-highlight); color: #000; border-color: var(--text-highlight); }
+
+        #stfc-save-btn { flex: 1; background: #3498db; color: white; border:none; padding:15px; font-weight:bold; }
+        #stfc-save-accept-btn { flex: 1; background: #2ecc71; color: white; border:none; padding:15px; font-weight:bold; } 
+        #stfc-cancel-btn { width:100%; margin-top:10px; background: #d9534f; color: white; border:none; padding:15px; font-weight:bold; }
+
+        /* SNOOZE MODAL */
+        #stfc-snooze-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; justify-content: center; align-items: center; }
+        .stfc-snooze-box { background: var(--bg-modal); border: 2px solid var(--border-main); padding: 20px; width: 80%; border-radius: 10px; text-align: center; }
+        .stfc-snooze-btn { padding: 12px; margin-bottom: 8px; width: 100%; font-weight: bold; background: #222; color: #eee; border: 1px solid #444; }
+
+        /* STATS BARS */
+        .stfc-stat-row { margin-bottom: 15px; }
+        .stfc-stat-label { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 14px; font-weight: bold; }
+        .stfc-stat-bar-bg { background: rgba(255,255,255,0.1); height: 10px; border-radius: 5px; overflow: hidden; }
+        .stfc-stat-bar-fill { height: 100%; transition: width 0.5s ease; }
+
+        .stfc-close-btn, #stfc-hud-icon { display: none !important; }
+    </style>
+</head>
+<body>
+    
+    <div id="stfc-mission-modal">
+        <div class="stfc-header">
+            <div class="stfc-title-group">
+                <span class="stfc-title">5 PILLARS</span>
+                <span class="stfc-total-display">TOTAL: <span id="score-all">0</span></span>
+            </div>
+            <input type="file" id="stfc-file-input" style="display:none;" accept=".json">
+            <div class="stfc-quick-actions">
+                <button id="stfc-random-btn" title="Quick Select">⚡</button>
+                <button id="stfc-add-btn" title="Add Mission">+</button>
+                <button id="stfc-menu-toggle" title="Menu">☰</button>
+            </div>
+            <div id="stfc-hamburger-menu">
+                <button id="stfc-menu-close-btn">×</button>
+                
+                <div style="font-size:12px; text-transform:uppercase; opacity:0.7; margin-bottom:5px;">Today's Balance</div>
+                <div class="stfc-menu-stats">
+                    <div class="stfc-stat-item" style="color:var(--c-self);">SELF: <span id="score-self">0</span></div>
+                    <div class="stfc-stat-item" style="color:var(--c-fam);">FAMILY: <span id="score-fam">0</span></div>
+                    <div class="stfc-stat-item" style="color:var(--c-com);">COMM: <span id="score-com">0</span></div>
+                    <div class="stfc-stat-item" style="color:var(--c-job);">JOB: <span id="score-job">0</span></div>
+                    <div class="stfc-stat-item" style="color:var(--c-biz);">PROJ: <span id="score-biz">0</span></div>
+                </div>
+                
+                <div style="font-size:12px; text-transform:uppercase; opacity:0.7; margin-top:20px;">Playlists</div>
+                <div class="stfc-row">
+                    <input id="stfc-new-playlist-input" class="stfc-input" placeholder="New Playlist Name..." style="margin-bottom:0;">
+                    <button id="stfc-create-playlist-btn" style="width:50px; background:var(--text-highlight); color:#000; border:none; font-weight:bold;">+</button>
+                </div>
+                <div id="stfc-playlist-container"></div>
+
+                <div style="font-size:12px; text-transform:uppercase; opacity:0.7; margin-top:20px;">Visual Theme</div>
+                <select id="stfc-theme-select"><option value="default">Command</option><option value="secret">Secret Ops</option><option value="jumanji">Jumanji</option><option value="neon">Neon</option><option value="amber">Amber</option><option value="blueprint">Blueprint</option><option value="paper">Paper</option><option value="vampire">Vampire</option></select>
+                
+                <div style="font-size:12px; text-transform:uppercase; opacity:0.7; margin-top:10px;">Data Controls</div>
+                <div class="stfc-menu-row">
+                    <button id="stfc-stats-btn" style="border-color:#f1c40f; color:#f1c40f;">Stats Insight</button>
+                    <button id="stfc-history-btn" style="border-color:#5bc0de; color:#5bc0de;">Mission Log</button>
+                </div>
+                <div class="stfc-menu-row"><button id="stfc-backup-btn">Backup ⬇</button><button id="stfc-restore-btn">Restore ⬆</button></div>
+                <div class="stfc-menu-row"><button id="stfc-reset-btn">Reset Day</button><button id="stfc-factory-btn" style="border-color:#d9534f; color:#d9534f;">Factory Reset</button></div>
+            </div>
+        </div>
+        
+        <div id="stfc-tab-bar">
+            <div class="stfc-tab active" data-tab="all" id="tab-all">Dashboard</div>
+            <div class="stfc-tab" data-tab="self" id="tab-self" style="color:var(--c-self);">Self</div>
+            <div class="stfc-tab" data-tab="family" id="tab-family" style="color:var(--c-fam);">Family</div>
+            <div class="stfc-tab" data-tab="community" id="tab-community" style="color:var(--c-com);">Community</div>
+            <div class="stfc-tab" data-tab="jobs" id="tab-jobs" style="color:var(--c-job);">Jobs</div>
+            <div class="stfc-tab" data-tab="businesses" id="tab-businesses" style="color:var(--c-biz);">Projects</div>
+            <div class="stfc-tab" data-tab="schedule" id="tab-schedule">Schedule</div>
+            <div class="stfc-tab" data-tab="notepad" id="tab-notepad" style="color:#d4af37;">Notepad</div>
+        </div>
+
+        <div id="stfc-add-panel" style="display:none; flex-direction:column; gap:10px;">
+            <input id="new-title" class="stfc-input" placeholder="Mission Title">
+            <input id="new-desc" class="stfc-input" placeholder="Briefing Description">
+            <div class="stfc-row">
+                <input id="new-points" type="number" class="stfc-input" placeholder="Pts" style="flex:1" value="100">
+                <select id="new-type" class="stfc-select" style="flex:2">
+                    <option value="self">Self (Purple)</option>
+                    <option value="family">Family (Green)</option>
+                    <option value="community">Community (Blue)</option>
+                    <option value="jobs">Jobs (Gold)</option>
+                    <option value="businesses">Projects (Red)</option>
+                </select>
+            </div>
+            
+            <div class="stfc-section-label">PLAYLIST</div>
+            <select id="new-playlist-select" class="stfc-select">
+                <option value="default">Default</option>
+            </select>
+            
+            <div class="stfc-section-label">FREQUENCY / SCHEDULE</div>
+            <div class="stfc-row">
+                <select id="new-recurrence" class="stfc-select">
+                    <option value="none">One Time (Specific Date)</option>
+                    <option value="weekly">Weekly (Days of Week)</option>
+                    <option value="monthly">Monthly (Day of Month)</option>
+                    <option value="annual">Annual (Month & Day)</option>
+                </select>
+            </div>
+            <div id="input-date-one" class="stfc-row"><input type="date" id="new-specific-date" class="stfc-input"></div>
+            <div id="input-date-weekly" class="stfc-row" style="display:none;">
+                <div class="stfc-day-selector">
+                    <div class="stfc-day-btn" data-day="0">S</div><div class="stfc-day-btn" data-day="1">M</div><div class="stfc-day-btn" data-day="2">T</div><div class="stfc-day-btn" data-day="3">W</div><div class="stfc-day-btn" data-day="4">T</div><div class="stfc-day-btn" data-day="5">F</div><div class="stfc-day-btn" data-day="6">S</div>
+                </div>
+            </div>
+            <div id="input-date-monthly" class="stfc-row" style="display:none;">
+                <input type="number" id="new-monthly-day" class="stfc-input" placeholder="Day of Month (1-31)">
+            </div>
+            <div id="input-date-annual" class="stfc-row" style="display:none;">
+                <select id="new-annual-month" class="stfc-select" style="flex:2">
+                    <option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>
+                </select>
+                <input type="number" id="new-annual-day" class="stfc-input" placeholder="Day" style="flex:1">
+            </div>
+            
+            <div class="stfc-row"><div class="stfc-section-label">TIME (OPTIONAL):</div><input type="time" id="new-start-time" class="stfc-input"><input type="time" id="new-end-time" class="stfc-input"></div>
+            <div class="stfc-row" style="margin-bottom:0;"><div style="display:flex;align-items:center;gap:10px;"><input type="checkbox" id="new-repeat" style="width:20px;height:20px;"><label for="new-repeat" style="color:#eee;">Repeatable?</label></div></div>
+
+            <div style="display:flex; gap:10px; margin-top:10px;">
+                <button id="stfc-save-btn">SAVE</button>
+                <button id="stfc-save-accept-btn">SAVE & START</button>
+            </div>
+            <button id="stfc-cancel-btn">CANCEL</button>
+        </div>
+
+        <div class="stfc-mission-list" id="stfc-list-container"></div>
+        <div id="stfc-notepad-area"><textarea id="stfc-notepad-input" placeholder="Mission Log / Scratchpad..."></textarea></div>
+        
+        <div id="stfc-history-panel">
+            <h2 style="margin-top:0; border-bottom:1px solid #444; padding-bottom:10px;">MISSION LOG</h2>
+            <div id="stfc-history-list"></div>
+            <button id="stfc-history-close" style="margin-top:20px; width:100%; padding:15px; background:#d9534f; border:none; color:white; font-weight:bold;">CLOSE LOG</button>
+        </div>
+
+        <div id="stfc-stats-panel">
+            <h2 style="margin-top:0; border-bottom:1px solid #f1c40f; padding-bottom:10px; color:#f1c40f;">FOCUS INSIGHTS</h2>
+            <div style="font-size:13px; opacity:0.7; margin-bottom:20px;">Percentage of total effort by Pillar.</div>
+            <div id="stfc-stats-content"></div>
+            <button id="stfc-stats-close" style="margin-top:20px; width:100%; padding:15px; background:#d9534f; border:none; color:white; font-weight:bold;">CLOSE</button>
+        </div>
+    
+        <div id="stfc-snooze-modal">
+            <div class="stfc-snooze-box">
+                <div class="stfc-snooze-title">SNOOZE MISSION</div>
+                <div class="stfc-snooze-options">
+                    <button class="stfc-snooze-btn" data-time="1">1 Hour</button>
+                    <button class="stfc-snooze-btn" data-time="4">4 Hours</button>
+                    <button class="stfc-snooze-btn" data-time="24">Tomorrow</button>
+                    <button class="stfc-snooze-btn" data-time="48">2 Days</button>
+                    <button class="stfc-snooze-btn" data-time="168">1 Week</button>
+                    <button class="stfc-snooze-btn" data-time="cancel" style="border-color:#d9534f; color:#d9534f; margin-top:10px;">Cancel</button>
+                </div>
+            </div>
+        </div>
+    
+    </div>
+    <script src="js/app.js"></script>
+</body>
+</html>
